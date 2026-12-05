@@ -30,7 +30,7 @@ export default function LaunchOverlay(): React.JSX.Element | null {
         ) : (
           <>
             <BlockIcon type={inst?.icon} size={64} />
-            <h3 style={{ margin: '14px 0 6px' }}>{l.stage === 'running' ? t('gameRunning') : t('launching')}</h3>
+            <h3 style={{ margin: '14px 0 6px' }}>{l.stage === 'running' ? t('gameRunning') : l.stage === 'exited' ? t('gameExited') : t('launching')}</h3>
             <div className="muted" style={{ marginBottom: 16 }}>{t('launchWait')}</div>
             <div className="launch-status">
               <Progress done={l.done} total={l.total} />
@@ -40,15 +40,19 @@ export default function LaunchOverlay(): React.JSX.Element | null {
               </div>
               {l.message && <div className="launch-log-line">{l.message}</div>}
             </div>
-            <button
+              <button
               className="btn"
               style={{ marginTop: 18 }}
               onClick={() => {
-                if (l.stage !== 'running') void api.game.cancel(launchView)
-                close()
+                if (l.stage === 'running') {
+                  void api.game.stop(launchView)
+                } else if (l.stage !== 'exited') {
+                  void api.game.cancel(launchView)
+                  close()
+                } else close()
               }}
             >
-              {l.stage === 'running' ? t('close') : t('cancel')}
+              {l.stage === 'running' ? t('stop') : l.stage === 'exited' ? t('close') : t('cancel')}
             </button>
           </>
         )}

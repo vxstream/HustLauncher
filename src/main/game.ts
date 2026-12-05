@@ -22,6 +22,8 @@ export interface GameEvent {
 
 const running = new Map<string, ChildProcess>()
 const controllers = new Map<string, AbortController>()
+const launchTimers = new Map<string, ReturnType<typeof setTimeout>>()
+const stopping = new Set<string>()
 
 export function parseLanPort(line: string): number | undefined {
   // 1.20.x uses "Started serving on port ..." when the integrated server
@@ -37,14 +39,20 @@ export function parseLanPort(line: string): number | undefined {
 export const isRunning = (id: string): boolean => running.has(id)
 
 export function stopGame(id: string): void {
+  launchTimers.get(id) && clearTimeout(launchTimers.get(id))
+  launchTimers.delete(id)
   const child = running.get(id)
   if (!child) return
+  stopping.add(id)
   if (process.platform === 'win32') child.kill()
   else child.kill('SIGTERM')
 }
 
 export function cancelLaunch(id: string): void {
+  launchTimers.get(id) && clearTimeout(launchTimers.get(id))
+  launchTimers.delete(id)
   controllers.get(id)?.abort()
+  stopping.add(id)
   running.get(id)?.kill()
 }
 
@@ -61,6 +69,12 @@ export async function startGame(
   const ac = new AbortController()
   controllers.set(instanceId, ac)
   const ev = (e: Omit<GameEvent, 'instanceId'>): void => emit({ instanceId, ...e })
+  const preparationTimer = setTimeout(() => {
+    if (!running.has(instanceId) && controllers.has(instanceId)) {
+      ev({ stage: 'error', message: 'Запуск превысил лимит времени (3 минуты). Проверьте интернет и вкладку «Логи».' })
+      ac.abort()
+    }
+  }, 180_000)
 
   try {
     ev({ stage: 'prepare' })
@@ -105,18 +119,42 @@ export async function startGame(
       }
     })
     running.set(instanceId, child)
+    // A successfully spawned Java process is already a running game from the
+    // launcher's point of view. Do not wait for a particular Minecraft log
+    // line: those lines differ between vanilla, Fabric, Forge and snapshots.
     ev({ stage: 'running' })
     updateInstance(instanceId, { lastPlayed: Date.now() })
+    launchTimers.set(instanceId, setTimeout(() => {
+      if (running.has(instanceId)) {
+        ev({ stage: 'error', message: 'Minecraft не показал окно за 90 секунд. Откройте вкладку «Логи» для подробностей.' })
+        stopGame(instanceId)
+      }
+    }, 90_000))
     child.on('close', (code) => {
+      clearTimeout(preparationTimer)
+      const timer = launchTimers.get(instanceId)
+      if (timer) clearTimeout(timer)
+      launchTimers.delete(instanceId)
       running.delete(instanceId)
       controllers.delete(instanceId)
-      ev({ stage: 'exited', code })
+      const wasStopped = stopping.delete(instanceId)
+      if (wasStopped || code === 0 || code === null) ev({ stage: 'exited', code })
+      else ev({ stage: 'error', code, message: `Minecraft завершился с кодом ${code}. Откройте вкладку «Логи» для подробностей.` })
     })
     child.on('error', (err) => {
+      clearTimeout(preparationTimer)
+      const timer = launchTimers.get(instanceId)
+      if (timer) clearTimeout(timer)
+      launchTimers.delete(instanceId)
+      stopping.delete(instanceId)
       running.delete(instanceId)
       ev({ stage: 'error', message: `Не удалось запустить Minecraft: ${err.message}` })
     })
   } catch (e: any) {
+    clearTimeout(preparationTimer)
+    const timer = launchTimers.get(instanceId)
+    if (timer) clearTimeout(timer)
+    launchTimers.delete(instanceId)
     controllers.delete(instanceId)
     ev({ stage: 'error', message: e?.message || String(e) })
   }

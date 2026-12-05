@@ -119,11 +119,20 @@ function BannerModal(): React.JSX.Element {
 function UpdateModal({ info }: { info: any }): React.JSX.Element {
   const { closeModal } = useApp()
   const t = useT()
+  const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState(0)
+  useEffect(() => window.hust.on('updater:progress', (p: { downloaded: number; total: number }) => {
+    if (p.total) setProgress(Math.round(p.downloaded / p.total * 100))
+  }), [])
+  const install = async (): Promise<void> => {
+    setBusy(true)
+    try { await window.hust.invoke('updater:install', info) } catch { setBusy(false) }
+  }
   return (
     <Modal title={t('updateAvailable')} width={520} onClose={closeModal}
       foot={<>
         <button className="btn" onClick={closeModal}>{t('later')}</button>
-        <button className="btn primary" onClick={() => { void window.hust.invoke('shell:open', info.url); closeModal() }}>{t('updateNow')}</button>
+        <button className="btn primary" disabled={busy} onClick={() => void install()}>{busy ? `${t('loading')} ${progress}%` : t('updateNow')}</button>
       </>}
     >
       <div className="modal-body">

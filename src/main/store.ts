@@ -30,7 +30,6 @@ export interface Settings {
   selectedInstance: string | null
   relayUrl: string
   wallpaper?: string
-  banner?: string
   wallpaperDarkness: number
   showUsernameInHero: boolean
 }
@@ -50,7 +49,6 @@ export const defaultSettings: Settings = {
   selectedInstance: null,
   relayUrl: DEFAULT_RELAY,
   wallpaper: '',
-  banner: '',
   wallpaperDarkness: 58,
   showUsernameInHero: true
 }

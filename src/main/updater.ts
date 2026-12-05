@@ -15,8 +15,8 @@ interface UpdateInfo {
   pubDate: string
 }
 
-const REPO_OWNER = 'hust-launcher'
-const REPO_NAME = 'hust-launcher'
+const REPO_OWNER = 'vxstream'
+const REPO_NAME = 'HustLauncher'
 const CURRENT_VERSION = app.getVersion()
 
 async function fetchLatest(): Promise<UpdateInfo | null> {

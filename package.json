@@ -65,8 +65,8 @@
     "publish": [
       {
         "provider": "github",
-        "owner": "hust-launcher",
-        "repo": "hust-launcher"
+      "owner": "vxstream",
+      "repo": "HustLauncher"
       }
     ]
   }

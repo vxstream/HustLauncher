@@ -3,3 +3,5 @@ out
 release
 worker/node_modules
 worker/.wrangler
+boot.img
+magisk_patched-*.img

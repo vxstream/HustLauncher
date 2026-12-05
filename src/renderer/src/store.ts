@@ -113,6 +113,10 @@ export const useApp = create<State>((set, get) => ({
         ? get().instances.map((i) => i.id === e.instanceId ? { ...i, running: instanceRunning } : i)
         : get().instances
       set({ launches: { ...get().launches, [e.instanceId]: next }, instances })
+      // The launch dialog is only for preparation. Once the main process has
+      // confirmed a live Minecraft client, close it explicitly instead of
+      // relying on a later instance-list refresh.
+      if (e.stage === 'running') set({ launchView: null })
       if (e.stage === 'exited' || e.stage === 'error' || e.stage === 'running') void get().refresh()
     })
     window.hust.on('game:log', (line: { instanceId: string; line: string }) => {

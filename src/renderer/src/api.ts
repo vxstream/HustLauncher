@@ -143,7 +143,8 @@ export const api = {
   game: {
     start: (inst: string, acc: string, server?: string) => i('game:start', inst, acc, server),
     cancel: (inst: string) => i('game:cancel', inst),
-    stop: (inst: string) => i('game:stop', inst)
+    stop: (inst: string) => i('game:stop', inst),
+    isRunning: (inst: string): Promise<boolean> => i('game:isRunning', inst)
   },
   content: {
     search: (k: ContentKind, q: string, mc: string, l: string, off = 0): Promise<SearchHit[]> => i('content:search', k, q, mc, l, off),

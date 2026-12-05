@@ -84,10 +84,24 @@ export function buildCommand(o: LaunchOptions): { cmd: string; args: string[]; c
   // legacy classifier natives are extracted only; new-style "...:natives-<os>" jars also stay on the classpath
   // because recent LWJGL versions extract their own libraries from there
   const libs = resolveLibraries(vj).filter((l) => !l.native || /:natives-/.test(l.name))
-  const cpParts = libs.map((l) => join(P.libraries(), l.path))
-  const seen = new Set<string>()
+  // inheritsFrom merges loader libraries before vanilla libraries. A plain
+  // path de-duplication is not enough: Fabric profiles can contain ASM (or
+  // another Maven module) in two different versions, which makes Fabric
+  // abort with "duplicate ASM classes found on classpath". Keep the first
+  // artifact for each Maven module; it is the loader/profile version.
+  const seenModules = new Set<string>()
   const cp: string[] = []
-  for (const c of cpParts) if (!seen.has(c)) (seen.add(c), cp.push(c))
+  for (const l of libs) {
+    // Native classifiers are deliberately separate from their regular jar.
+    // Treating both as the same module would drop lwjgl.jar when the native
+    // entry happens to appear first in the profile.
+    const module = /:natives-/.test(l.name)
+      ? l.name
+      : l.name.split(':').slice(0, 2).join(':')
+    if (seenModules.has(module)) continue
+    seenModules.add(module)
+    cp.push(join(P.libraries(), l.path))
+  }
   cp.push(join(P.versions(), baseId, `${baseId}.jar`))
 
   const natives = extractNatives(vj, o.versionId)
@@ -147,6 +161,16 @@ export function buildCommand(o: LaunchOptions): { cmd: string; args: string[]; c
   if (osName() === 'osx') pre.push('-XstartOnFirstThread')
 
   const args = [...pre, ...(o.extraJvm || []), ...jvm.map((a) => fill(a, vars)), vj.mainClass, ...game.map((a) => fill(a, vars)), ...(o.extraGame || [])]
+  // Minecraft 26.x loads LWJGL before the regular client bootstrap. Keep the
+  // native directory explicit even when the version JSON contains an empty or
+  // stale java.library.path placeholder.
+  const nativePathArgs = [`-Djava.library.path=${natives}`, `-Dorg.lwjgl.librarypath=${natives}`]
+  for (const nativeArg of nativePathArgs) {
+    const key = nativeArg.slice(0, nativeArg.indexOf('='))
+    const index = args.findIndex((a) => a.startsWith(`${key}=`))
+    if (index >= 0) args[index] = nativeArg
+    else args.unshift(nativeArg)
+  }
   if (o.quickPlayServer && !args.includes('--quickPlayMultiplayer')) {
     args.push('--quickPlayMultiplayer', o.quickPlayServer)
   }

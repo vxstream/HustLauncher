@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { api } from '../api'
 import { BlockIcon, IWarn } from '../components/Icons'
 import { Progress } from '../components/ui'
@@ -7,14 +8,44 @@ import type { Key } from '../i18n'
 export default function LaunchOverlay(): React.JSX.Element | null {
   const { launchView, launches, instances, setLaunchView } = useApp()
   const t = useT()
-  if (!launchView) return null
-  const l = launches[launchView]
-  const inst = instances.find((i) => i.id === launchView)
-  if (!l) return null
+  const l = launchView ? launches[launchView] : undefined
+  const inst = launchView ? instances.find((i) => i.id === launchView) : undefined
 
   const close = (): void => setLaunchView(null)
+
+  // IPC events can arrive while the renderer is refreshing its instance list.
+  // Ask the main process directly as a fallback, so a real Minecraft process
+  // can never leave the launch dialog stuck on screen.
+  useEffect(() => {
+    if (!launchView || !l || l.error || l.stage === 'exited') return
+    let dead = false
+    const check = async (): Promise<void> => {
+      try {
+        if (await api.game.isRunning(launchView)) {
+          if (!dead) setLaunchView(null)
+          return
+        }
+        const fresh = await api.inst.list()
+        if (!dead && fresh.find((i) => i.id === launchView)?.running) setLaunchView(null)
+      } catch { /* the normal game:event path will report an error */ }
+    }
+    void check()
+    const timer = window.setInterval(() => void check(), 1000)
+    return () => { dead = true; window.clearInterval(timer) }
+  }, [launchView, l, setLaunchView])
+
+  if (!launchView || !l) return null
   const key = `stage_${l.stage}` as Key
   const label = l.stage === 'exited' ? t('close') : t(key)
+
+  // Once Minecraft has confirmed that its client backend is alive, the
+  // launch overlay must disappear. The instance card remains available and
+  // changes to the Stop action; keeping this modal open made healthy launches
+  // look like an endless "Launching" operation.
+  if (!l.error && (l.stage === 'running' || inst?.running)) {
+    queueMicrotask(close)
+    return null
+  }
 
 
   return (

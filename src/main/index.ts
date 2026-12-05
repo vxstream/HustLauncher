@@ -153,6 +153,7 @@ function registerIpc(): void {
   })
   handle('game:cancel', (id: string) => cancelLaunch(id))
   handle('game:stop', (id: string) => stopGame(id))
+  handle('game:isRunning', (id: string) => isRunning(id))
 
   // friends (relay tunnel)
   const roomEvent = (s: RoomState | null): void => win?.webContents.send('room:state', s)

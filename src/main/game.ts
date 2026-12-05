@@ -112,17 +112,17 @@ export async function startGame(
         if (!gameReady) ev({ stage: 'starting', message: line })
         const port = parseLanPort(line)
         if (port) ev({ stage: 'lan', port })
-        if (/Backend library|Sound engine started|Minecraft .* started|GLFW.*initialized|Setting user:/i.test(line)) {
+        if (/Backend library|Sound engine started|OpenGL (?:Vendor|Renderer|Version)|Created window|Minecraft .* started|GLFW.*initialized|Setting user:/i.test(line)) {
           gameReady = true
           ev({ stage: 'running', message: line })
         }
       }
     })
     running.set(instanceId, child)
-    // A successfully spawned Java process is already a running game from the
-    // launcher's point of view. Do not wait for a particular Minecraft log
-    // line: those lines differ between vanilla, Fabric, Forge and snapshots.
-    ev({ stage: 'running' })
+    // Do not announce "running" merely because Java was spawned. Minecraft
+    // can exit immediately (for example after a native LWJGL error). The
+    // onLog handler emits running only after the client reports a real backend
+    // or window initialization line.
     updateInstance(instanceId, { lastPlayed: Date.now() })
     launchTimers.set(instanceId, setTimeout(() => {
       if (running.has(instanceId)) {

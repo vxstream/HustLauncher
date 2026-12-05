@@ -3,6 +3,8 @@ import type { ReactNode, SVGProps } from 'react'
 import { createElement } from 'react'
 import fabricLogo from '../assets/loader-logos/fabric.png'
 import neoforgeLogo from '../assets/loader-logos/neoforge.png'
+import quiltLogo from '../assets/loader-logos/quilt.png'
+import forgeLogo from '../assets/loader-logos/forge.png'
 
 type P = SVGProps<SVGSVGElement> & { size?: number }
 
@@ -122,8 +124,12 @@ const loaderComponents: Record<string, React.ComponentType<{ size?: number }>> =
 
 const OfficialFabricLogo = ({ size = 48 }: { size?: number }) => <img src={fabricLogo} width={size} height={size} style={{ objectFit: 'contain' }} />
 const OfficialNeoForgeLogo = ({ size = 48 }: { size?: number }) => <img src={neoforgeLogo} width={size} height={size} style={{ objectFit: 'contain' }} />
+const OfficialQuiltLogo = ({ size = 48 }: { size?: number }) => <img src={quiltLogo} width={size} height={size} style={{ objectFit: 'contain' }} />
+const OfficialForgeLogo = ({ size = 48 }: { size?: number }) => <img src={forgeLogo} width={size} height={size} style={{ width: size, height: size * .42, objectFit: 'contain' }} />
 loaderComponents.fabric = OfficialFabricLogo
 loaderComponents.neoforge = OfficialNeoForgeLogo
+loaderComponents.quilt = OfficialQuiltLogo
+loaderComponents.forge = OfficialForgeLogo
 
 export function LoaderIcon({ type, size = 48 }: { type: string; size?: number }): React.JSX.Element {
   const Comp = loaderComponents[type] || loaderComponents.vanilla

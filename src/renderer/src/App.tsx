@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { useApp, useT, Page } from './store'
-import { IBox, IGear, IHome, IInfo, IMax, IMin, IClose, IRestore, IUser, IUsers, Logo } from './components/Icons'
+import { IBox, IGear, IHome, IInfo, IMax, IMin, IClose, IRestore, IUser, IUsers, ICloud, Logo } from './components/Icons'
 import Home from './pages/Home'
 import Instances from './pages/Instances'
 import Accounts from './pages/Accounts'
 import Friends from './pages/Friends'
 import SettingsPage from './pages/Settings'
+import LogsPage from './pages/Logs'
 import Modals from './modals'
 import LaunchOverlay from './modals/Launch'
 
@@ -59,6 +60,7 @@ export default function App(): React.JSX.Element {
     { id: 'instances', label: t('instances'), icon: <IBox /> },
     { id: 'accounts', label: t('accounts'), icon: <IUser /> },
     { id: 'friends', label: t('friends'), icon: <IUsers /> },
+    { id: 'logs', label: t('logs'), icon: <ICloud /> },
     { id: 'settings', label: t('settings'), icon: <IGear /> }
   ]
 
@@ -90,6 +92,7 @@ export default function App(): React.JSX.Element {
               {page === 'instances' && <Instances />}
               {page === 'accounts' && <Accounts />}
               {page === 'friends' && <Friends />}
+              {page === 'logs' && <LogsPage />}
               {page === 'settings' && <SettingsPage />}
             </div>
           </div>

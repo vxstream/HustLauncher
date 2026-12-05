@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useApp, useT } from '../store'
+import { api } from '../api'
 import { Field, Switch } from '../components/ui'
 
 export default function SettingsPage(): React.JSX.Element {
@@ -106,7 +107,8 @@ export default function SettingsPage(): React.JSX.Element {
       </div>
       <button className="btn primary" onClick={async () => {
         const info = await window.hust.invoke('updater:check', false)
-        if (!info) say(t('noUpdates'))
+        if (info) useApp.getState().open({ type: 'update', info })
+        else say(t('noUpdates'))
       }}>
         {t('updateNow')}
       </button>
@@ -114,7 +116,7 @@ export default function SettingsPage(): React.JSX.Element {
       <div className="section-title" style={{ marginTop: 24 }}>
         <span>Опасная зона</span>
       </div>
-      <button className="btn danger" onClick={() => void saveSettings({})}>
+      <button className="btn danger" onClick={async () => { const next = await api.settings.reset(); setS(next); useApp.setState({ settings: next }); }}>
         Сбросить все настройки
       </button>
     </div>

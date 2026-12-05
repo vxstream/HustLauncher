@@ -84,6 +84,7 @@ export async function startGame(
     if (ac.signal.aborted) throw new Error('aborted')
     ev({ stage: 'starting' })
 
+    let gameReady = false
     const { child } = launchGame({
       versionId,
       gameDir: inst.dir,
@@ -94,9 +95,13 @@ export async function startGame(
       authlibJar,
       quickPlayServer: opts.quickPlayServer,
       onLog: (line) => {
+        if (!gameReady) ev({ stage: 'starting', message: line })
         const port = parseLanPort(line)
         if (port) ev({ stage: 'lan', port })
-        if (/Setting user:|Backend library|Reloading ResourceManager|Sound engine started/.test(line)) ev({ stage: 'running' })
+        if (/Backend library|Sound engine started|Minecraft .* started|GLFW.*initialized|Setting user:/i.test(line)) {
+          gameReady = true
+          ev({ stage: 'running', message: line })
+        }
       }
     })
     running.set(instanceId, child)
@@ -109,7 +114,7 @@ export async function startGame(
     })
     child.on('error', (err) => {
       running.delete(instanceId)
-      ev({ stage: 'error', message: String(err) })
+      ev({ stage: 'error', message: `Не удалось запустить Minecraft: ${err.message}` })
     })
   } catch (e: any) {
     controllers.delete(instanceId)

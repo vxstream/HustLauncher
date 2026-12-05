@@ -153,7 +153,9 @@ export interface AssetProgress {
 }
 
 export async function ensureGameFiles(id: string, threads: number, progress: AssetProgress, signal?: AbortSignal): Promise<any> {
-  await ensureVanillaJson(id).catch(() => {})
+  // Do not hide a missing/broken version manifest: without this file the
+  // launcher used to leave the user on "Launching" with no useful reason.
+  await ensureVanillaJson(id)
   let vj = loadVersionJson(id)
   const baseId = vj.jar || id
 

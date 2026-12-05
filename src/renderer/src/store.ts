@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { Account, GameEvent, Instance, RoomState, Settings, api } from './api'
 import { dict, Key } from './i18n'
 
-export type Page = 'home' | 'instances' | 'accounts' | 'friends' | 'settings'
+export type Page = 'home' | 'instances' | 'accounts' | 'friends' | 'logs' | 'settings'
 
 export type ModalState =
   | null
@@ -38,6 +38,7 @@ interface State {
   launchView: string | null
   room: RoomState | null
   toast: { text: string; kind: 'ok' | 'err' } | null
+  logs: string[]
   init: () => Promise<void>
   go: (p: Page) => void
   open: (m: ModalState) => void
@@ -81,10 +82,11 @@ export const useApp = create<State>((set, get) => ({
   launchView: null,
   room: null,
   toast: null,
+  logs: [],
 
   async init() {
-    const [settings, accounts, instances, room] = await Promise.all([api.settings.get(), api.acc.list(), api.inst.list(), api.room.state()])
-    set({ settings, accounts, instances, room, ready: true })
+    const [settings, accounts, instances, room, logs] = await Promise.all([api.settings.get(), api.acc.list(), api.inst.list(), api.room.state(), api.logs()])
+    set({ settings, accounts, instances, room, logs, ready: true })
     window.hust.on('room:state', (s) => set({ room: s }))
     if (settings.checkUpdates) {
       const info = await window.hust.invoke('updater:check', true)
@@ -96,6 +98,7 @@ export const useApp = create<State>((set, get) => ({
       if (e.stage === 'lan' && e.port) next.lanPort = e.port
       if (e.stage === 'lan') next.stage = prev?.stage || 'running'
       if (e.stage === 'running') next.active = true
+      if (e.message) next.message = e.message
       if (e.stage === 'exited') {
         next.active = false
         if (e.code && e.code !== 0) next.error = `${dict[get().settings.language].gameCrashed} (code ${e.code})`
@@ -111,6 +114,9 @@ export const useApp = create<State>((set, get) => ({
         : get().instances
       set({ launches: { ...get().launches, [e.instanceId]: next }, instances })
       if (e.stage === 'exited' || e.stage === 'error' || e.stage === 'running') void get().refresh()
+    })
+    window.hust.on('game:log', (line: { instanceId: string; line: string }) => {
+      set((s) => ({ logs: [...s.logs, `[${line.instanceId.slice(0, 8)}] ${line.line}`].slice(-2000) }))
     })
   },
 

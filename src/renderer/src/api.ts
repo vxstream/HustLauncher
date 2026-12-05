@@ -106,9 +106,11 @@ const i = (ch: string, ...a: any[]): Promise<any> => window.hust.invoke(ch, ...a
 export const api = {
   settings: {
     get: (): Promise<Settings> => i('settings:get'),
-    set: (p: Partial<Settings>): Promise<Settings> => i('settings:set', p)
+    set: (p: Partial<Settings>): Promise<Settings> => i('settings:set', p),
+    reset: (): Promise<Settings> => i('settings:reset')
   },
   info: (): Promise<{ version: string; platform: string; root: string }> => i('app:info'),
+  logs: (): Promise<string[]> => i('logs:list'),
   open: (url: string) => i('shell:open', url),
   openPath: (p: string) => i('shell:openPath', p),
   pickFolder: (): Promise<string | null> => i('dialog:folder'),

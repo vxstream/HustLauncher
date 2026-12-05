@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { createWriteStream, mkdirSync, writeFileSync, chmodSync } from 'fs'
 import { join } from 'path'
 import { spawn } from 'child_process'
@@ -33,16 +33,13 @@ function compareVersion(a: string, b: string): number {
 export async function checkForUpdate(silent = false): Promise<UpdateInfo | null> {
   const info = await fetchLatest()
   if (!info || compareVersion(info.version, CURRENT_VERSION) <= 0) return null
-  if (!silent && win) {
-    const { response } = await dialog.showMessageBox(win, { type: 'info', title: 'Доступно обновление', message: `Версия ${info.version} готова к установке`, detail: info.notes.slice(0, 500), buttons: ['Скачать и установить', 'Позже'], defaultId: 0, cancelId: 1 })
-    if (response === 0) void installUpdate(info)
-  }
   return info
 }
 
 export async function installUpdate(info: UpdateInfo): Promise<void> {
   if (!app.isPackaged) throw new Error('UPDATER_DEV_BUILD')
   if (info.manual) { await shell.openExternal(info.url); return }
+  win?.webContents.send('updater:progress', { stage: 'downloading', downloaded: 0, total: 0 })
   const portable = process.env.PORTABLE_EXECUTABLE_FILE
   const executable = process.platform === 'win32' ? portable || app.getPath('exe') : process.env.APPIMAGE || app.getPath('exe')
   const dir = join(app.getPath('temp'), 'hust-launcher-update')
@@ -64,6 +61,7 @@ export async function installUpdate(info: UpdateInfo): Promise<void> {
     }
   } finally { await new Promise<void>((resolve, reject) => { out.end(() => resolve()); out.on('error', reject) }) }
   const pid = process.pid
+  win?.webContents.send('updater:progress', { stage: 'installing', downloaded: done, total })
   if (process.platform === 'win32' && !portable) {
     spawn(downloaded, ['/S', '--updated'], { detached: true, stdio: 'ignore' }).unref()
   } else if (process.platform === 'win32') {

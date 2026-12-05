@@ -91,7 +91,21 @@ function registerIpc(): void {
     if (patch.autostart !== undefined) app.setLoginItemSettings({ openAtLogin: n.autostart })
     return n
   })
+  handle('settings:reset', () => {
+    const n = { ...defaultSettings }
+    writeJson(P.settings(), n)
+    app.setLoginItemSettings({ openAtLogin: n.autostart })
+    return n
+  })
   handle('app:info', () => ({ version: app.getVersion(), platform: process.platform, root: P.instances() }))
+  handle('logs:list', () => {
+    const out: string[] = []
+    for (const i of listInstances()) {
+      const file = join(i.dir, 'logs', 'launcher-last.log')
+      try { out.push(`===== ${i.name} =====\n${readFileSync(file, 'utf8')}`) } catch { /* not launched yet */ }
+    }
+    return out.join('\n').split(/\r?\n/).slice(-4000)
+  })
 
   // accounts
   handle('acc:list', () => acc.listAccounts())
@@ -129,8 +143,9 @@ function registerIpc(): void {
 
   // game
   handle('game:start', async (instanceId: string, accountId: string, server?: string) => {
-    void startGame(instanceId, accountId, settings(), (e) => {
+      void startGame(instanceId, accountId, settings(), (e) => {
         win?.webContents.send('game:event', e)
+        if (e.message) win?.webContents.send('game:log', { instanceId, line: e.message })
         if (!settings().closeOnLaunch || !win) return
         if (e.stage === 'running') win.hide()
         if (e.stage === 'exited' || e.stage === 'error') win.show()

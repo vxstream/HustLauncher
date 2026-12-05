@@ -76,7 +76,9 @@ function UpdateModal({ info }: { info: any }): React.JSX.Element {
   const t = useT()
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState(0)
-  useEffect(() => window.hust.on('updater:progress', (p: { downloaded: number; total: number }) => {
+  const [stage, setStage] = useState('')
+  useEffect(() => window.hust.on('updater:progress', (p: { stage?: string; downloaded: number; total: number }) => {
+    if (p.stage) setStage(p.stage)
     if (p.total) setProgress(Math.round(p.downloaded / p.total * 100))
   }), [])
   const install = async (): Promise<void> => {
@@ -92,6 +94,8 @@ function UpdateModal({ info }: { info: any }): React.JSX.Element {
     >
       <div className="modal-body">
         <div className="muted" style={{ marginBottom: 12 }}>{t('newVersion')}: {info.version}</div>
+        {busy && <div className="update-status"><span className="update-dot" />{stage === 'installing' ? t('updateInstalling') : t('updateDownloading')} {progress ? `${progress}%` : ''}</div>}
+        {busy && <div className="progress" style={{ marginBottom: 14 }}><i style={{ width: `${progress}%` }} /></div>}
         <div className="pre" style={{ whiteSpace: 'pre-wrap', maxHeight: 300, overflow: 'auto' }}>{info.notes}</div>
       </div>
     </Modal>

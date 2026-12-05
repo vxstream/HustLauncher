@@ -1,6 +1,6 @@
 {
   "name": "hust-launcher",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Hust:Launcher — Minecraft launcher",
   "main": "out/main/index.js",
   "author": "Hust",
@@ -65,8 +65,8 @@
     "publish": [
       {
         "provider": "github",
-      "owner": "vxstream",
-      "repo": "HustLauncher"
+        "owner": "vxstream",
+        "repo": "HustLauncher"
       }
     ]
   }

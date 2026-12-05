@@ -26,7 +26,8 @@ async function fetchLatest(): Promise<UpdateInfo | null> {
     })
     if (!r.ok) return null
     const rel = await r.json()
-    const asset = rel.assets.find((a: any) => a.name.endsWith('.AppImage') || a.name.endsWith('.exe'))
+    const wanted = process.platform === 'win32' ? /\.exe$/i : /\.AppImage$/i
+    const asset = rel.assets.find((a: any) => wanted.test(a.name))
     if (!asset) return null
     return {
       version: rel.tag_name.replace(/^v/, ''),

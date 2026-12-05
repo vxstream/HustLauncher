@@ -66,7 +66,7 @@ export default function Home(): React.JSX.Element {
                     setPop(false)
                   }}
                 >
-                  <BlockIcon type={i.type} size={24} />
+                  <BlockIcon type={i.icon} size={24} />
                   {i.name}
                 </button>
               ))}
@@ -87,7 +87,7 @@ export default function Home(): React.JSX.Element {
         <div className="cards">
           {sorted.slice(0, 6).map((i) => (
             <div key={i.id} className="card" onClick={() => void play(i.id)}>
-              <BlockIcon type={i.type} />
+              <BlockIcon type={i.icon} />
               <div className="grow">
                 <div className="t">{i.name}</div>
                 <div className="s">{ago(i.lastPlayed, t('neverPlayed'), settings.language)}</div>

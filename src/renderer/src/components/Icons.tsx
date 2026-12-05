@@ -1,17 +1,18 @@
 import type { ReactNode, SVGProps } from 'react'
 import { createElement } from 'react'
-import grassBlock from '../assets/wiki-blocks/grass_block.png'
-import diamondOre from '../assets/wiki-blocks/diamond_ore.png'
-import stoneBlock from '../assets/wiki-blocks/stone.png'
-import dirtBlock from '../assets/wiki-blocks/dirt.png'
-import planksOak from '../assets/wiki-blocks/planks_oak.png'
-import craftingTable from '../assets/wiki-blocks/crafting_table.png'
-import furnaceBlock from '../assets/wiki-blocks/furnace.png'
-import chestBlock from '../assets/wiki-blocks/chest.png'
-import diamondBlock from '../assets/wiki-blocks/diamond_block.png'
-import emeraldBlock from '../assets/wiki-blocks/emerald_block.png'
-import goldBlock from '../assets/wiki-blocks/gold_block.png'
-import ironBlock from '../assets/wiki-blocks/iron_block.png'
+import grassBlock from '../assets/block-textures/grass_block_top.png'
+import diamondOre from '../assets/block-textures/diamond_ore.png'
+import stoneBlock from '../assets/block-textures/stone.png'
+import dirtBlock from '../assets/block-textures/dirt.png'
+import planksOak from '../assets/block-textures/oak_planks.png'
+import craftingTable from '../assets/block-textures/crafting_table_top.png'
+import furnaceBlock from '../assets/block-textures/furnace_top.png'
+import diamondBlock from '../assets/block-textures/diamond_block.png'
+import emeraldBlock from '../assets/block-textures/emerald_block.png'
+import goldBlock from '../assets/block-textures/gold_block.png'
+import ironBlock from '../assets/block-textures/iron_block.png'
+import fabricLogo from '../assets/loader-logos/fabric.png'
+import neoforgeLogo from '../assets/loader-logos/neoforge.png'
 
 type P = SVGProps<SVGSVGElement> & { size?: number }
 
@@ -64,16 +65,12 @@ export const IBell = (p: P) => base(p, <><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h
 /** Original Hust logo with H and diagonal slashes */
 export function Logo({ size = 28, className }: { size?: number; className?: string }): React.JSX.Element {
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" className={className}>
-      <defs>
-        <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#B79BFF" />
-          <stop offset="1" stopColor="#7C3AED" />
-        </linearGradient>
-      </defs>
-      <path d="M6 4h10v16h16V4h10v40H32V28H16v16H6z" fill="url(#hg)" />
-      <path d="M2 30L46 14v6L2 36z" fill="#1A1A1A" />
-      <path d="M2 36L46 20v4L2 40z" fill="#fff" opacity=".9" />
+    <svg width={size * 45 / 55} height={size} viewBox="0 0 45 55" fill="none" className={className}>
+      <path d="M45 8.5L0 39.5V47.5L45 17.5V8.5Z" fill="#6B3BCB" />
+      <path d="M45 19.5V44.5L32 53.5V28.5L45 19.5Z" fill="#C7C5E2" />
+      <path d="M45 0V6L32 15.5V0H45Z" fill="#C7C5E2" />
+      <path d="M13 28.5L0 37V10.5L13 0V28.5Z" fill="#C7C5E2" />
+      <path d="M13 41.5V54.5H0V49.5L13 41.5Z" fill="#C7C5E2" />
     </svg>
   )
 }
@@ -171,6 +168,11 @@ const loaderComponents: Record<string, React.ComponentType<{ size?: number }>> =
   neoforge: NeoForgeLogo,
 }
 
+const OfficialFabricLogo = ({ size = 48 }: { size?: number }) => <img src={fabricLogo} width={size} height={size} style={{ objectFit: 'contain' }} />
+const OfficialNeoForgeLogo = ({ size = 48 }: { size?: number }) => <img src={neoforgeLogo} width={size} height={size} style={{ objectFit: 'contain' }} />
+loaderComponents.fabric = OfficialFabricLogo
+loaderComponents.neoforge = OfficialNeoForgeLogo
+
 export function LoaderIcon({ type, size = 48 }: { type: string; size?: number }): React.JSX.Element {
   const Comp = loaderComponents[type] || loaderComponents.vanilla
   return <Comp size={size} />
@@ -184,23 +186,16 @@ const blockComponents: Record<string, React.ComponentType<{ size?: number }>> = 
   planks_oak: ({ size = 40 }) => <img src={planksOak} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
   crafting_table: ({ size = 40 }) => <img src={craftingTable} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
   furnace: ({ size = 40 }) => <img src={furnaceBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  chest: ({ size = 40 }) => <img src={chestBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
   diamond_block: ({ size = 40 }) => <img src={diamondBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
   emerald_block: ({ size = 40 }) => <img src={emeraldBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
   gold_block: ({ size = 40 }) => <img src={goldBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
   iron_block: ({ size = 40 }) => <img src={ironBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
 }
 
-const typeToBlock: Record<string, string> = {
-  vanilla: 'grass_block',
-  fabric: 'diamond_ore',
-  forge: 'crafting_table',
-  neoforge: 'furnace',
-  quilt: 'emerald_block',
-}
+export const INSTANCE_ICONS = ['grass_block', 'diamond_ore', 'stone', 'dirt', 'planks_oak', 'crafting_table', 'furnace', 'diamond_block', 'emerald_block', 'gold_block', 'iron_block'] as const
 
-export function BlockIcon({ type, size = 40 }: { type: string; size?: number }): React.JSX.Element {
-  const blockName = typeToBlock[type] || 'grass_block'
+export function BlockIcon({ type, size = 40 }: { type?: string; size?: number }): React.JSX.Element {
+  const blockName = type && blockComponents[type] ? type : 'grass_block'
   const Comp = blockComponents[blockName] || blockComponents.grass_block
   return <Comp size={size} />
 }

@@ -51,7 +51,7 @@ export default function Instances(): React.JSX.Element {
         <div className="list">
           {list.map((i) => (
             <div className="item" key={i.id}>
-              <BlockIcon type={i.type} size={44} />
+              <BlockIcon type={i.icon} size={44} />
               <div className="grow">
                 <div className="t">{i.name}</div>
                 <div className="s">

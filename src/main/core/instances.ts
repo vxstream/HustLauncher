@@ -19,6 +19,7 @@ export interface Instance {
   memoryMb: number | null
   jvmArgs: string
   disableUpdates: boolean
+  icon: string
 }
 
 function load(): Instance[] {
@@ -31,7 +32,7 @@ function save(l: Instance[]): void {
 export const listInstances = (): Instance[] => load()
 export const getInstance = (id: string): Instance | undefined => load().find((i) => i.id === id)
 
-export function createInstance(p: { name: string; type: LoaderType; mcVersion: string; loaderVersion?: string; dir?: string }): Instance {
+export function createInstance(p: { name: string; type: LoaderType; mcVersion: string; loaderVersion?: string; dir?: string; icon?: string }): Instance {
   const name = p.name.trim() || `${p.type} ${p.mcVersion}`
   const id = randomUUID()
   const safe = name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_')
@@ -52,7 +53,8 @@ export function createInstance(p: { name: string; type: LoaderType; mcVersion: s
     javaPath: '',
     memoryMb: null,
     jvmArgs: '',
-    disableUpdates: false
+    disableUpdates: false,
+    icon: p.icon || 'grass_block'
   }
   const l = load()
   l.push(inst)

@@ -25,6 +25,7 @@ export interface Instance {
   memoryMb: number | null
   jvmArgs: string
   disableUpdates: boolean
+  icon: string
   running?: boolean
 }
 
@@ -131,7 +132,7 @@ export const api = {
   },
   inst: {
     list: (): Promise<Instance[]> => i('inst:list'),
-    create: (p: { name: string; type: LoaderType; mcVersion: string; loaderVersion?: string; dir?: string }): Promise<Instance> => i('inst:create', p),
+    create: (p: { name: string; type: LoaderType; mcVersion: string; loaderVersion?: string; dir?: string; icon?: string }): Promise<Instance> => i('inst:create', p),
     update: (id: string, p: Partial<Instance>): Promise<Instance> => i('inst:update', id, p),
     remove: (id: string, files: boolean) => i('inst:delete', id, files),
     openDir: (id: string) => i('inst:openDir', id),

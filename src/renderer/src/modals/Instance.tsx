@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { api, ContentKind, InstalledEntry, LoaderType, McVersion, ProjectDetails, SearchHit } from '../api'
 import { errText, useApp, useT } from '../store'
 import { Field, Modal, Switch } from '../components/ui'
-import { BlockIcon, ICheck, IDownload, IEdit, IFolder, IGear, IImage, IPuzzle, ISearch, ITrash, IRefresh, IUpload, IWarn } from '../components/Icons'
+import { BlockIcon, LoaderIcon, INSTANCE_ICONS, ICheck, IDownload, IEdit, IFolder, IGear, IImage, IPuzzle, ISearch, ITrash, IRefresh, IUpload, IWarn } from '../components/Icons'
 import type { Key } from '../i18n'
 
 const LOADERS: Array<[LoaderType, string]> = [
@@ -24,6 +24,7 @@ export function CreateInstanceModal(): React.JSX.Element {
   const [loaders, setLoaders] = useState<string[]>([])
   const [lv, setLv] = useState('')
   const [dir, setDir] = useState('')
+  const [icon, setIcon] = useState('grass_block')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -60,7 +61,7 @@ export function CreateInstanceModal(): React.JSX.Element {
   const create = async (): Promise<void> => {
     setBusy(true)
     try {
-      await api.inst.create({ name, type, mcVersion: mc, loaderVersion: lv, dir: dir || undefined })
+      await api.inst.create({ name, type, mcVersion: mc, loaderVersion: lv, dir: dir || undefined, icon })
       await refresh()
       closeModal()
       say('✓')
@@ -87,7 +88,7 @@ export function CreateInstanceModal(): React.JSX.Element {
           <div className="muted" style={{ padding: '4px 10px', fontSize: 11.5 }}>{t('instanceType')}</div>
           {LOADERS.map(([k, label]) => (
             <button key={k} className={type === k ? 'active' : ''} onClick={() => setType(k)}>
-              <BlockIcon type={k} size={20} />
+               <LoaderIcon type={k} size={20} />
               {label}
             </button>
           ))}
@@ -119,6 +120,11 @@ export function CreateInstanceModal(): React.JSX.Element {
               <button className="btn icon" onClick={async () => { const d = await api.pickFolder(); if (d) setDir(d) }}>
                 <IFolder size={16} />
               </button>
+            </div>
+          </Field>
+          <Field label="Иконка сборки">
+            <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+              {INSTANCE_ICONS.map((k) => <button type="button" key={k} className={`icon-choice ${icon === k ? 'active' : ''}`} title={k} onClick={() => setIcon(k)}><BlockIcon type={k} size={30} /></button>)}
             </div>
           </Field>
           {err && <div className="err">{err}</div>}
@@ -321,10 +327,11 @@ export function InstanceSettingsModal({ id, tab: initial }: { id: string; tab?: 
   const [java, setJava] = useState(inst?.javaPath || '')
   const [jvm, setJvm] = useState(inst?.jvmArgs || '')
   const [noUpd, setNoUpd] = useState(inst?.disableUpdates || false)
+  const [icon, setIcon] = useState(inst?.icon || 'grass_block')
   if (!inst) return <></>
 
   const save = async (): Promise<void> => {
-    await api.inst.update(id, { name: name.trim() || inst.name, memoryMb: Number(mem) || null, javaPath: java, jvmArgs: jvm, disableUpdates: noUpd })
+    await api.inst.update(id, { name: name.trim() || inst.name, memoryMb: Number(mem) || null, javaPath: java, jvmArgs: jvm, disableUpdates: noUpd, icon })
     await refresh()
     closeModal()
   }
@@ -359,13 +366,18 @@ export function InstanceSettingsModal({ id, tab: initial }: { id: string; tab?: 
           {tab === 'general' && (
             <>
               <div className="row" style={{ marginBottom: 16 }}>
-                <BlockIcon type={inst.type} size={48} />
+                <BlockIcon type={inst.icon} size={48} />
                 <div>
                   <div style={{ fontWeight: 600, fontSize: 16 }}>{inst.mcVersion}</div>
                   <div className="muted">{inst.type}{inst.loaderVersion ? ` ${inst.loaderVersion}` : ''}</div>
                 </div>
               </div>
               <Field label={t('instanceName')}><input className="input" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+              <Field label="Иконка сборки">
+                <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+                  {INSTANCE_ICONS.map((k) => <button type="button" key={k} className={`icon-choice ${icon === k ? 'active' : ''}`} title={k} onClick={() => setIcon(k)}><BlockIcon type={k} size={30} /></button>)}
+                </div>
+              </Field>
               <Field label={t('folder')}>
                 <div className="row">
                   <input className="input" readOnly value={inst.dir} />

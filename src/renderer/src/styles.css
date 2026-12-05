@@ -108,6 +108,8 @@ input, select { font: inherit; color: inherit; outline: none; }
 .hero > * { position: relative; }
 .hero-banner { position: absolute; inset: 0; opacity: .46; filter: saturate(.9); }
 .hero-banner::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #17121fee, #17121f55 55%, #17121fdd); }
+.icon-choice { width: 44px; height: 44px; display: grid; place-items: center; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); cursor: pointer; }
+.icon-choice:hover, .icon-choice.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--card)); }
 .hero h1 { font-size: 28px; }
 .hero .sub { color: #c9c2e6; margin-top: 6px; }
 .hero .actions { margin-top: auto; display: flex; gap: 8px; align-items: center; }

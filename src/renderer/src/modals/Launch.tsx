@@ -38,7 +38,7 @@ export default function LaunchOverlay(): React.JSX.Element | null {
           </>
         ) : (
           <>
-            <BlockIcon type={inst?.type || 'vanilla'} size={64} />
+            <BlockIcon type={inst?.icon} size={64} />
             <h3 style={{ margin: '14px 0 6px' }}>{t('launching')}</h3>
             <div className="muted" style={{ marginBottom: 16 }}>{t('launchWait')}</div>
             <div className="launch-status">

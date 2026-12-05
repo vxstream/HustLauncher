@@ -71,51 +71,6 @@ function WallpaperModal(): React.JSX.Element {
   )
 }
 
-function BannerModal(): React.JSX.Element {
-  const { closeModal, saveSettings, settings } = useApp()
-  const t = useT()
-  const [preview, setPreview] = useState<string | null>(null)
-
-  const pick = async (): Promise<void> => {
-    const f = await api.pickFile([{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp'] }])
-    if (!f) return
-    try {
-      const dataUrl = await api.readFileAsDataUrl(f)
-      setPreview(dataUrl)
-    } catch (e) {
-      console.error(e)
-    }
-  }
-
-  const apply = async (): Promise<void> => {
-    if (preview) await saveSettings({ banner: preview })
-    else await saveSettings({ banner: '' })
-    closeModal()
-  }
-
-  const remove = async (): Promise<void> => {
-    await saveSettings({ banner: '' })
-    closeModal()
-  }
-
-  return (
-    <Modal title={t('banner')} width={520} onClose={closeModal}
-      foot={<>
-        <button className="btn" onClick={closeModal}>{t('cancel')}</button>
-        {settings.banner && <button className="btn danger" onClick={remove}>{t('removeBanner')}</button>}
-        <button className="btn primary" onClick={apply}>{t('apply')}</button>
-      </>}
-    >
-      <div className="modal-body" style={{ textAlign: 'center' }}>
-        <div style={{ width: '100%', aspectRatio: '21/4', borderRadius: 10, background: preview || settings.banner ? `url(${preview || settings.banner})` : 'var(--card)', backgroundSize: 'cover', backgroundPosition: 'center', marginBottom: 16, border: '1px solid var(--line)' }} />
-        <div className="row" style={{ justifyContent: 'center', gap: 10 }}>
-          <button className="btn primary" onClick={pick}>{t('chooseBanner')}</button>
-        </div>
-      </div>
-    </Modal>
-  )
-}
-
 function UpdateModal({ info }: { info: any }): React.JSX.Element {
   const { closeModal } = useApp()
   const t = useT()
@@ -157,7 +112,6 @@ export default function Modals(): React.JSX.Element | null {
     case 'about': return <AboutModal />
     case 'update': return <UpdateModal info={modal.info} />
     case 'wallpaper': return <WallpaperModal />
-    case 'banner': return <BannerModal />
     default: return null
   }
 }

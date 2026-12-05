@@ -82,25 +82,12 @@ export default function SettingsPage(): React.JSX.Element {
           <span className="muted" style={{ width: 42, textAlign: 'right' }}>{s.wallpaperDarkness}%</span>
         </div>
       </Field>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-        <div>
-          <Field label={t('wallpaper')}>
-            <div style={{ aspectRatio: '16/9', borderRadius: 8, background: s.wallpaper ? `url(${s.wallpaper})` : 'var(--card)', backgroundSize: 'cover', backgroundPosition: 'center', border: '1px solid var(--line)' }} />
-          </Field>
-          <div className="row" style={{ marginTop: 8, gap: 8 }}>
-            <button className="btn primary" onClick={() => open({ type: 'wallpaper' })}>{t('chooseWallpaper')}</button>
-            {s.wallpaper && <button className="btn danger" onClick={() => commit({ wallpaper: '' })}>{t('removeWallpaper')}</button>}
-          </div>
-        </div>
-        <div>
-          <Field label={t('banner')}>
-            <div style={{ aspectRatio: '21/4', borderRadius: 8, background: s.banner ? `url(${s.banner})` : 'var(--card)', backgroundSize: 'cover', backgroundPosition: 'center', border: '1px solid var(--line)' }} />
-          </Field>
-          <div className="row" style={{ marginTop: 8, gap: 8 }}>
-            <button className="btn primary" onClick={() => open({ type: 'banner' })}>{t('chooseBanner')}</button>
-            {s.banner && <button className="btn danger" onClick={() => commit({ banner: '' })}>{t('removeBanner')}</button>}
-          </div>
-        </div>
+      <Field label={t('wallpaper')}>
+        <div style={{ aspectRatio: '16/6', maxWidth: 420, borderRadius: 12, background: s.wallpaper ? `url(${s.wallpaper})` : 'var(--card)', backgroundSize: 'cover', backgroundPosition: 'center', border: '1px solid var(--line)' }} />
+      </Field>
+      <div className="row" style={{ marginBottom: 8, gap: 8 }}>
+        <button className="btn primary" onClick={() => open({ type: 'wallpaper' })}>{t('chooseWallpaper')}</button>
+        {s.wallpaper && <button className="btn danger" onClick={() => commit({ wallpaper: '' })}>{t('removeWallpaper')}</button>}
       </div>
 
       <div className="section-title">

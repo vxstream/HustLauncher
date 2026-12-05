@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 import { createWriteStream, mkdirSync, writeFileSync, chmodSync } from 'fs'
 import { join } from 'path'
 import { spawn } from 'child_process'
@@ -7,7 +7,7 @@ import { UA } from './net'
 let win: BrowserWindow | null = null
 export function setUpdaterWindow(w: BrowserWindow): void { win = w }
 
-interface UpdateInfo { version: string; notes: string; url: string; pubDate: string }
+interface UpdateInfo { version: string; notes: string; url: string; pubDate: string; manual?: boolean }
 const REPO_OWNER = 'vxstream'
 const REPO_NAME = 'HustLauncher'
 const CURRENT_VERSION = app.getVersion()
@@ -17,10 +17,10 @@ async function fetchLatest(): Promise<UpdateInfo | null> {
     const r = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, { headers: { 'User-Agent': UA, Accept: 'application/vnd.github+json' } })
     if (!r.ok) return null
     const rel = await r.json()
-    const wanted = process.platform === 'win32' ? /\.exe$/i : /\.AppImage$/i
+    const portable = Boolean(process.env.PORTABLE_EXECUTABLE_FILE)
+    const wanted = process.platform === 'win32' ? (portable ? /Portable.*\.exe$/i : /Setup.*\.exe$/i) : process.env.APPIMAGE ? /\.AppImage$/i : /$^/
     const asset = rel.assets.find((a: any) => wanted.test(a.name))
-    if (!asset) return null
-    return { version: rel.tag_name.replace(/^v/, ''), notes: rel.body || '', url: asset.browser_download_url, pubDate: rel.published_at }
+    return { version: rel.tag_name.replace(/^v/, ''), notes: rel.body || '', url: asset?.browser_download_url || rel.html_url, pubDate: rel.published_at, manual: !asset }
   } catch { return null }
 }
 
@@ -42,7 +42,9 @@ export async function checkForUpdate(silent = false): Promise<UpdateInfo | null>
 
 export async function installUpdate(info: UpdateInfo): Promise<void> {
   if (!app.isPackaged) throw new Error('UPDATER_DEV_BUILD')
-  const executable = app.getPath('exe')
+  if (info.manual) { await shell.openExternal(info.url); return }
+  const portable = process.env.PORTABLE_EXECUTABLE_FILE
+  const executable = process.platform === 'win32' ? portable || app.getPath('exe') : process.env.APPIMAGE || app.getPath('exe')
   const dir = join(app.getPath('temp'), 'hust-launcher-update')
   mkdirSync(dir, { recursive: true })
   const downloaded = join(dir, process.platform === 'win32' ? 'HustLauncher-update.exe' : 'HustLauncher-update.AppImage')
@@ -62,7 +64,9 @@ export async function installUpdate(info: UpdateInfo): Promise<void> {
     }
   } finally { await new Promise<void>((resolve, reject) => { out.end(() => resolve()); out.on('error', reject) }) }
   const pid = process.pid
-  if (process.platform === 'win32') {
+  if (process.platform === 'win32' && !portable) {
+    spawn(downloaded, ['/S', '--updated'], { detached: true, stdio: 'ignore' }).unref()
+  } else if (process.platform === 'win32') {
     const script = join(dir, 'update.cmd')
     const q = (s: string): string => `"${s.replace(/"/g, '""')}"`
     writeFileSync(script, `@echo off\r\n:wait\r\ntasklist /FI "PID eq ${pid}" | find "${pid}" >nul && (timeout /t 1 /nobreak >nul & goto wait)\r\nmove /Y ${q(downloaded)} ${q(executable)} >nul\r\nstart "" ${q(executable)}\r\ndel "%~f0"\r\n`)

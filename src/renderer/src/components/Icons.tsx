@@ -1,16 +1,6 @@
+import { Block3D, BLOCKS } from './Block3D'
 import type { ReactNode, SVGProps } from 'react'
 import { createElement } from 'react'
-import grassBlock from '../assets/block-textures/grass_block_top.png'
-import diamondOre from '../assets/block-textures/diamond_ore.png'
-import stoneBlock from '../assets/block-textures/stone.png'
-import dirtBlock from '../assets/block-textures/dirt.png'
-import planksOak from '../assets/block-textures/oak_planks.png'
-import craftingTable from '../assets/block-textures/crafting_table_top.png'
-import furnaceBlock from '../assets/block-textures/furnace_top.png'
-import diamondBlock from '../assets/block-textures/diamond_block.png'
-import emeraldBlock from '../assets/block-textures/emerald_block.png'
-import goldBlock from '../assets/block-textures/gold_block.png'
-import ironBlock from '../assets/block-textures/iron_block.png'
 import fabricLogo from '../assets/loader-logos/fabric.png'
 import neoforgeLogo from '../assets/loader-logos/neoforge.png'
 
@@ -122,44 +112,6 @@ const QuiltLogo = ({ size = 48 }: { size?: number }) => (
   </svg>
 )
 
-/** Block icons for instances - inline SVG */
-const GrassBlock = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#8DB53C" width="64" height="64"/><rect fill="#5D9D1D" width="64" height="12" y="0"/></svg>
-)
-const DiamondOre = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#888" width="64" height="64"/><circle fill="#0FF" cx="16" cy="16" r="5"/><circle fill="#0FF" cx="48" cy="20" r="4"/><circle fill="#0FF" cx="20" cy="48" r="4"/><circle fill="#0FF" cx="50" cy="50" r="5"/></svg>
-)
-const Stone = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#777" width="64" height="64"/><path fill="#666" d="M0 16h64M0 32h64M0 48h64"/></svg>
-)
-const Dirt = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#8B5E3C" width="64" height="64"/><circle fill="#7A4F34" cx="12" cy="12" r="6"/><circle fill="#966A42" cx="48" cy="20" r="5"/><circle fill="#7A4F34" cx="20" cy="48" r="5"/></svg>
-)
-const PlanksOak = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#C19A6B" width="64" height="64"/><path fill="#A67C52" d="M0 0h64M0 16h64M0 32h64M0 48h64" strokeWidth="1"/></svg>
-)
-const CraftingTable = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#8B5E3C" width="64" height="64"/><rect fill="#5D3A1A" x="8" y="8" width="16" height="16"/><rect fill="#5D3A1A" x="40" y="8" width="16" height="16"/><rect fill="#5D3A1A" x="8" y="40" width="16" height="16"/><rect fill="#5D3A1A" x="40" y="40" width="16" height="16"/></svg>
-)
-const Furnace = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#555" width="64" height="64"/><rect fill="#333" x="8" y="8" width="48" height="16" rx="4"/><circle fill="#F80" cx="32" cy="40" r="8"/><circle fill="#FC0" cx="32" cy="40" r="5"/></svg>
-)
-const Chest = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><path fill="#8B5E3C" d="M8 48h48L56 16H8z"/><path fill="#A67C52" d="M8 48h48L56 16H8z" strokeWidth="1" stroke="#5D3A1A"/><circle fill="#4A2F1A" cx="48" cy="32" r="4"/></svg>
-)
-const DiamondBlock = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#0FF" width="64" height="64"/><path fill="#0CC" d="M0 20h64M0 40h64"/><path fill="#0AA" d="M20 0v64M40 0v64"/></svg>
-)
-const EmeraldBlock = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#0F0" width="64" height="64"/><path fill="#0C0" d="M0 20h64M0 40h64"/><path fill="#0A0" d="M20 0v64M40 0v64"/></svg>
-)
-const GoldBlock = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#FFD700" width="64" height="64"/><path fill="#CCAA00" d="M0 20h64M0 40h64"/><path fill="#AA8800" d="M20 0v64M40 0v64"/></svg>
-)
-const IronBlock = ({ size = 40 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 64 64"><rect fill="#DDD" width="64" height="64"/><path fill="#AAA" d="M0 20h64M0 40h64"/><path fill="#888" d="M20 0v64M40 0v64"/></svg>
-)
-
 const loaderComponents: Record<string, React.ComponentType<{ size?: number }>> = {
   vanilla: VanillaLogo,
   fabric: FabricLogo,
@@ -178,26 +130,10 @@ export function LoaderIcon({ type, size = 48 }: { type: string; size?: number })
   return <Comp size={size} />
 }
 
-const blockComponents: Record<string, React.ComponentType<{ size?: number }>> = {
-  grass_block: ({ size = 40 }) => <img src={grassBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  diamond_ore: ({ size = 40 }) => <img src={diamondOre} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  stone: ({ size = 40 }) => <img src={stoneBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  dirt: ({ size = 40 }) => <img src={dirtBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  planks_oak: ({ size = 40 }) => <img src={planksOak} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  crafting_table: ({ size = 40 }) => <img src={craftingTable} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  furnace: ({ size = 40 }) => <img src={furnaceBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  diamond_block: ({ size = 40 }) => <img src={diamondBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  emerald_block: ({ size = 40 }) => <img src={emeraldBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  gold_block: ({ size = 40 }) => <img src={goldBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-  iron_block: ({ size = 40 }) => <img src={ironBlock} width={size} height={size} style={{ imageRendering: 'pixelated', objectFit: 'contain' }} />,
-}
-
-export const INSTANCE_ICONS = ['grass_block', 'diamond_ore', 'stone', 'dirt', 'planks_oak', 'crafting_table', 'furnace', 'diamond_block', 'emerald_block', 'gold_block', 'iron_block'] as const
+export const INSTANCE_ICONS = Object.keys(BLOCKS)
 
 export function BlockIcon({ type, size = 40 }: { type?: string; size?: number }): React.JSX.Element {
-  const blockName = type && blockComponents[type] ? type : 'grass_block'
-  const Comp = blockComponents[blockName] || blockComponents.grass_block
-  return <Comp size={size} />
+  return <Block3D type={type} size={size} />
 }
 
 export function Avatar({ type, size = 36 }: { type: string; size?: number }): React.JSX.Element {

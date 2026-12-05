@@ -10,8 +10,8 @@
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "dist:linux": "electron-vite build && electron-builder --linux",
-    "dist:win": "electron-vite build && electron-builder --win"
+    "dist:linux": "electron-vite build && electron-builder --linux --publish never",
+    "dist:win": "electron-vite build && electron-builder --win --publish never"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
@@ -46,21 +46,34 @@
     "asarUnpack": [],
     "linux": {
       "target": [
-        "AppImage"
+        "AppImage",
+        "deb",
+        "rpm",
+        "pacman"
       ],
       "category": "Game",
       "icon": "build/icon.png",
-      "maintainer": "Hust <hust@localhost>"
+      "maintainer": "Hust <hust@localhost>",
+      "synopsis": "Minecraft launcher",
+      "artifactName": "HustLauncher-${version}-${arch}.${ext}"
     },
     "win": {
       "target": [
-        "nsis"
+        "nsis",
+        "portable"
       ],
       "icon": "build/icon.png"
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "artifactName": "HustLauncher-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "HustLauncher-Portable-${version}.${ext}"
     },
     "publish": [
       {

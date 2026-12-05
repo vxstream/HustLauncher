@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useApp, useT } from '../store'
-import { BlockIcon, IChevron, ILink, IPlay, IImage, IEdit } from '../components/Icons'
+import { BlockIcon, IChevron, ILink, IPlay, IImage } from '../components/Icons'
 import { ago } from '../components/ui'
 
 export default function Home(): React.JSX.Element {
@@ -18,13 +18,10 @@ export default function Home(): React.JSX.Element {
 
   const username = selectedAcc?.username || t('nick')
 
-  // Wallpaper/banner styles
-  const bannerStyle = settings.banner ? { backgroundImage: `url(${settings.banner})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}
-
   return (
     <div>
       <div className="hero" style={{ marginTop: 6 }}>
-        {settings.banner && <div className="hero-banner" style={bannerStyle} />}
+        <div className="hero-glow" aria-hidden="true"><i className="arc a1" /><i className="arc a2" /><i className="arc a3" /></div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div>
             <h1>{settings.showUsernameInHero ? t('hello').replace('{username}', username) : t('hello').replace('{username}', '')}</h1>
@@ -33,9 +30,6 @@ export default function Home(): React.JSX.Element {
           <div className="row" style={{ gap: 8 }}>
             <button className="btn icon ghost" title={t('wallpaper')} onClick={() => open({ type: 'wallpaper' })}>
               <IImage size={18} />
-            </button>
-            <button className="btn icon ghost" title={t('banner')} onClick={() => open({ type: 'banner' })}>
-              <IEdit size={18} />
             </button>
             <button className="btn icon" title={t('friends')} onClick={() => go('friends')}>
               <ILink />

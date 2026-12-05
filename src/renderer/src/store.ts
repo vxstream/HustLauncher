@@ -16,7 +16,6 @@ export type ModalState =
   | { type: 'about' }
   | { type: 'update'; info: any }
   | { type: 'wallpaper' }
-  | { type: 'banner' }
 
 export interface LaunchState {
   stage: string
@@ -65,7 +64,6 @@ const emptySettings: Settings = {
   selectedInstance: null,
   relayUrl: '',
   wallpaper: '',
-  banner: '',
   wallpaperDarkness: 58,
   showUsernameInHero: true
 }

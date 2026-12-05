@@ -1,0 +1,30 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+jobs:
+  dist:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+          - os: ubuntu-latest
+            script: dist:linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+        env:
+          HUST_MS_CLIENT_ID: ${{ secrets.HUST_MS_CLIENT_ID }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hust-${{ matrix.os }}
+          path: |
+            release/*.exe
+            release/*.AppImage

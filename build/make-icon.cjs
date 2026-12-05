@@ -1,0 +1,13 @@
+const { app, BrowserWindow } = require('electron')
+const fs = require('fs')
+const path = require('path')
+app.disableHardwareAcceleration()
+app.whenReady().then(async () => {
+  const svg = fs.readFileSync(path.join(__dirname, 'logo.svg'), 'utf8')
+  const win = new BrowserWindow({ width: 512, height: 512, show: false, frame: false, transparent: true, webPreferences: { offscreen: true } })
+  await win.loadURL('data:text/html,' + encodeURIComponent(`<body style="margin:0;width:512px;height:512px;background:transparent;display:grid;place-items:center"><div style="width:360px;height:440px">${svg.replace('<svg ', '<svg style="width:100%;height:100%" ')}</div></body>`))
+  await new Promise((r) => setTimeout(r, 300))
+  const img = await win.webContents.capturePage({ x: 0, y: 0, width: 512, height: 512 })
+  fs.writeFileSync(path.join(__dirname, 'icon.png'), img.toPNG())
+  app.quit()
+})

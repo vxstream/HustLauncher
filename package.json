@@ -1,6 +1,6 @@
 {
   "name": "hust-launcher",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "description": "Hust:Launcher — Minecraft launcher",
   "main": "out/main/index.js",
   "author": "Hust",
@@ -54,9 +54,6 @@
       "category": "Game",
       "icon": "build/icon.png",
       "executableName": "hust-launcher",
-      "desktop": {
-        "StartupWMClass": "Hust Launcher"
-      },
       "maintainer": "Hust <hust@localhost>",
       "synopsis": "Minecraft launcher",
       "artifactName": "HustLauncher-${version}-${arch}.${ext}"

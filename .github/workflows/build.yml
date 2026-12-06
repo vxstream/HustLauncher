@@ -49,6 +49,8 @@ jobs:
             # Electron runtime. It is not a package in current Arch repos and
             # the launcher does not link against it.
             sed -i '/^depend = http-parser$/d' "$work/.PKGINFO"
+            sed -i 's/^Categories=.*/Categories=Game;ActionGame;Java;/' "$work/usr/share/applications/hust-launcher.desktop"
+            perl -0pi -e 's/post_install\(\) \{\n    :\n\}/post_install() {\n    if command -v update-desktop-database >\/dev\/null 2>\&1; then update-desktop-database \/usr\/share\/applications || true; fi\n    if command -v gtk-update-icon-cache >\/dev\/null 2>\&1; then gtk-update-icon-cache -q -t -f \/usr\/share\/icons\/hicolor || true; fi\n}/' "$work/.INSTALL"
             # Arch expects package metadata at the end of the tar stream.
             # Repacking with `bsdtar -cf ... .` puts dot-files first and makes
             # pacman report "missing package metadata" even though the files

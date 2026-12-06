@@ -58,7 +58,10 @@ jobs:
             # append the metadata and compress the completed stream.
             tmp_tar="$(mktemp --suffix=.tar)"
             tmp_pkg="${f}.fixed"
-            (cd "$work" && tar --format=gnu -cf "$tmp_tar" --exclude='./.PKGINFO' --exclude='./.INSTALL' --exclude='./.MTREE' . && tar --format=gnu -rf "$tmp_tar" .PKGINFO .INSTALL .MTREE)
+            # Add top-level payload directories explicitly instead of `.`.
+            # GNU tar then writes `opt/...` and `usr/...` paths (not `./opt/...`),
+            # which pacman handles correctly during extraction.
+            (cd "$work" && tar --format=gnu -cf "$tmp_tar" --exclude='.PKGINFO' --exclude='.INSTALL' --exclude='.MTREE' opt usr && tar --format=gnu -rf "$tmp_tar" .PKGINFO .INSTALL .MTREE)
             zstd -T0 -19 -f "$tmp_tar" -o "$GITHUB_WORKSPACE/$tmp_pkg"
             mv "$tmp_pkg" "$f"
             rm -f "$tmp_tar"

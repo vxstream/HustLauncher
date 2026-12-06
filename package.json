@@ -1,6 +1,7 @@
 {
   "name": "hust-launcher",
-  "version": "1.0.13",
+  "desktopName": "hust-launcher",
+  "version": "1.0.14",
   "description": "Hust:Launcher — Minecraft launcher",
   "main": "out/main/index.js",
   "author": "Hust",
@@ -56,6 +57,15 @@
       "executableName": "hust-launcher",
       "maintainer": "Hust <hust@localhost>",
       "synopsis": "Minecraft launcher",
+      "syncDesktopName": true,
+      "desktop": {
+        "entry": {
+          "Name": "Hust Launcher",
+          "Comment": "Hust:Launcher — Minecraft launcher",
+          "Categories": "Game;ActionGame;Java;",
+          "StartupWMClass": "Hust Launcher"
+        }
+      },
       "artifactName": "HustLauncher-${arch}.${ext}"
     },
     "win": {

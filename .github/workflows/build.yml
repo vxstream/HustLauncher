@@ -49,19 +49,6 @@ jobs:
             # Electron runtime. It is not a package in current Arch repos and
             # the launcher does not link against it.
             sed -i '/^depend = http-parser$/d' "$work/.PKGINFO"
-            # Refresh desktop and icon caches after pacman installs the package.
-            # These commands are optional because minimal systems may not have
-            # the corresponding desktop integration utilities installed.
-            python3 - "$work/.INSTALL" <<'PY'
-            from pathlib import Path
-            path = Path(__import__('sys').argv[1])
-            text = path.read_text()
-            marker = 'post_install() {\n'
-            additions = "    if command -v update-desktop-database >/dev/null 2>&1; then update-desktop-database /usr/share/applications || true; fi\n    if command -v gtk-update-icon-cache >/dev/null 2>&1; then gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true; fi\n"
-            if marker in text and additions not in text:
-                text = text.replace(marker, marker + additions, 1)
-                path.write_text(text)
-            PY
             # Arch expects package metadata at the end of the tar stream.
             # Repacking with `bsdtar -cf ... .` puts dot-files first and makes
             # pacman report "missing package metadata" even though the files

@@ -1,7 +1,7 @@
 {
   "name": "hust-launcher",
   "desktopName": "hust-launcher",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "Hust:Launcher — Minecraft launcher",
   "main": "out/main/index.js",
   "author": "Hust",

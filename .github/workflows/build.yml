@@ -49,9 +49,17 @@ jobs:
             # Electron runtime. It is not a package in current Arch repos and
             # the launcher does not link against it.
             sed -i '/^depend = http-parser$/d' "$work/.PKGINFO"
-            tmp="${f}.fixed"
-            (cd "$work" && bsdtar --zstd -cf "$GITHUB_WORKSPACE/$tmp" .)
-            mv "$tmp" "$f"
+            # Arch expects package metadata at the end of the tar stream.
+            # Repacking with `bsdtar -cf ... .` puts dot-files first and makes
+            # pacman report "missing package metadata" even though the files
+            # are present. Build an uncompressed tar with payload first, then
+            # append the metadata and compress the completed stream.
+            tmp_tar="$(mktemp --suffix=.tar)"
+            tmp_pkg="${f}.fixed"
+            (cd "$work" && tar --format=gnu -cf "$tmp_tar" --exclude='./.PKGINFO' --exclude='./.INSTALL' --exclude='./.MTREE' . && tar --format=gnu -rf "$tmp_tar" .PKGINFO .INSTALL .MTREE)
+            zstd -T0 -19 -f "$tmp_tar" -o "$GITHUB_WORKSPACE/$tmp_pkg"
+            mv "$tmp_pkg" "$f"
+            rm -f "$tmp_tar"
             rm -rf "$work"
           done
       - uses: actions/upload-artifact@v4

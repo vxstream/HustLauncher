@@ -92,6 +92,42 @@ sudo dnf install ./HustLauncher-*-x86_64.rpm
 sudo pacman -U ./HustLauncher-*-x64.pkg.tar.zst
 ```
 
+## Установка одной командой
+
+Если не хочется скачивать файл вручную, используйте команды ниже. Они сами загружают последний опубликованный релиз из GitHub и устанавливают его. Команды не запускают удалённый shell-скрипт: скачивается только подписанный/опубликованный пакет приложения.
+
+### Arch и Manjaro
+
+```bash
+tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.pkg.tar.zst" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-x64.pkg.tar.zst" && sudo pacman -U --noconfirm "$tmpdir/hust-launcher.pkg.tar.zst"
+```
+
+### Debian и Ubuntu
+
+```bash
+tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.deb" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-amd64.deb" && sudo apt install -y "$tmpdir/hust-launcher.deb"
+```
+
+### Fedora и RHEL
+
+```bash
+tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.rpm" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-x86_64.rpm" && sudo dnf install -y "$tmpdir/hust-launcher.rpm"
+```
+
+### AppImage без установки в систему
+
+```bash
+mkdir -p "$HOME/Applications" && curl -fL --retry 3 -o "$HOME/Applications/HustLauncher.AppImage" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-x86_64.AppImage" && chmod +x "$HOME/Applications/HustLauncher.AppImage" && "$HOME/Applications/HustLauncher.AppImage"
+```
+
+> В URL выше указана текущая версия `1.0.11`. При публикации новой версии GitHub сохраняет имя файла с номером версии, поэтому для следующего релиза эту команду нужно обновить. OTA-обновления внутри лаунчера после установки работают автоматически.
+
+Для Windows можно открыть PowerShell и выполнить:
+
+```powershell
+$url = "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-Setup-1.0.11.exe"; $file = Join-Path $env:TEMP "HustLauncher-Setup.exe"; Invoke-WebRequest $url -OutFile $file; Start-Process $file -Wait
+```
+
 ## Первый запуск
 
 1. Откройте **Аккаунты → Добавить аккаунт**.

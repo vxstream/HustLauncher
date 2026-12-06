@@ -218,6 +218,10 @@ Windows artifacts are normally built by GitHub Actions. Microsoft sign-in requir
 3. Run `npm run typecheck` and `npm run build`.
 4. Open a pull request describing the problem and how you tested it.
 
+## How this project was created
+
+Hust:Launcher was created using a **vibe coding** workflow with **Claude Sonnet 5.5** and **GPT-6 Luna**. Changes are reviewed, built and tested in the repository before releases are published.
+
 ## License
 
 This project is distributed under the MIT License.

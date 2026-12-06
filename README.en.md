@@ -31,16 +31,16 @@ Open the latest release page:
 
 **<https://github.com/vxstream/HustLauncher/releases/latest>**
 
-For version 1.0.10:
+Stable, version-independent asset names:
 
 | Platform | File | Choose it when |
 |---|---|---|
-| Windows | `HustLauncher-Setup-1.0.10.exe` | you want a normal installation and shortcuts |
-| Windows | `HustLauncher-Portable-1.0.10.exe` | you want to run without an installer |
-| Linux | `HustLauncher-1.0.10-x86_64.AppImage` | you want the most universal option |
-| Debian/Ubuntu | `HustLauncher-1.0.10-amd64.deb` | you use APT or a graphical package center |
-| Fedora/RHEL | `HustLauncher-1.0.10-x86_64.rpm` | you use RPM/DNF |
-| Arch/Manjaro | `HustLauncher-1.0.10-x64.pkg.tar.zst` | you use pacman |
+| Windows | `HustLauncher-Setup.exe` | you want a normal installation and shortcuts |
+| Windows | `HustLauncher-Portable.exe` | you want to run without an installer |
+| Linux | `HustLauncher-x86_64.AppImage` | you want the most universal option |
+| Debian/Ubuntu | `HustLauncher-amd64.deb` | you use APT or a graphical package center |
+| Fedora/RHEL | `HustLauncher-x86_64.rpm` | you use RPM/DNF |
+| Arch/Manjaro | `HustLauncher-x64.pkg.tar.zst` | you use pacman |
 
 ## Installation
 
@@ -99,33 +99,33 @@ If you do not want to download a file manually, use one of the commands below. T
 ### Arch and Manjaro
 
 ```bash
-tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.pkg.tar.zst" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-x64.pkg.tar.zst" && sudo pacman -U --noconfirm "$tmpdir/hust-launcher.pkg.tar.zst"
+tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.pkg.tar.zst" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-x64.pkg.tar.zst" && sudo pacman -U --noconfirm "$tmpdir/hust-launcher.pkg.tar.zst"
 ```
 
 ### Debian and Ubuntu
 
 ```bash
-tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.deb" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-amd64.deb" && sudo apt install -y "$tmpdir/hust-launcher.deb"
+tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.deb" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-amd64.deb" && sudo apt install -y "$tmpdir/hust-launcher.deb"
 ```
 
 ### Fedora and RHEL
 
 ```bash
-tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.rpm" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-x86_64.rpm" && sudo dnf install -y "$tmpdir/hust-launcher.rpm"
+tmpdir="$(mktemp -d)" && trap 'rm -rf "$tmpdir"' EXIT && curl -fL --retry 3 -o "$tmpdir/hust-launcher.rpm" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-x86_64.rpm" && sudo dnf install -y "$tmpdir/hust-launcher.rpm"
 ```
 
 ### AppImage without system installation
 
 ```bash
-mkdir -p "$HOME/Applications" && curl -fL --retry 3 -o "$HOME/Applications/HustLauncher.AppImage" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-1.0.11-x86_64.AppImage" && chmod +x "$HOME/Applications/HustLauncher.AppImage" && "$HOME/Applications/HustLauncher.AppImage"
+mkdir -p "$HOME/Applications" && curl -fL --retry 3 -o "$HOME/Applications/HustLauncher.AppImage" "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-x86_64.AppImage" && chmod +x "$HOME/Applications/HustLauncher.AppImage" && "$HOME/Applications/HustLauncher.AppImage"
 ```
 
-> The URLs above use the current version, `1.0.11`. GitHub asset names include the version number, so the command must be updated when a newer release is published. Once installed, in-app OTA updates work automatically.
+> The filenames are stable and do not contain a version number, so these URLs continue to work after new releases are published. Once installed, in-app OTA updates work automatically.
 
 On Windows, open PowerShell and run:
 
 ```powershell
-$url = "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-Setup-1.0.11.exe"; $file = Join-Path $env:TEMP "HustLauncher-Setup.exe"; Invoke-WebRequest $url -OutFile $file; Start-Process $file -Wait
+$url = "https://github.com/vxstream/HustLauncher/releases/latest/download/HustLauncher-Setup.exe"; $file = Join-Path $env:TEMP "HustLauncher-Setup.exe"; Invoke-WebRequest $url -OutFile $file; Start-Process $file -Wait
 ```
 
 ## First launch

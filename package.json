@@ -1,6 +1,6 @@
 {
   "name": "hust-launcher",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "Hust:Launcher — Minecraft launcher",
   "main": "out/main/index.js",
   "author": "Hust",
@@ -56,7 +56,7 @@
       "executableName": "hust-launcher",
       "maintainer": "Hust <hust@localhost>",
       "synopsis": "Minecraft launcher",
-      "artifactName": "HustLauncher-${version}-${arch}.${ext}"
+      "artifactName": "HustLauncher-${arch}.${ext}"
     },
     "win": {
       "target": [
@@ -71,10 +71,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "artifactName": "HustLauncher-Setup-${version}.${ext}"
+      "artifactName": "HustLauncher-Setup.${ext}"
     },
     "portable": {
-      "artifactName": "HustLauncher-Portable-${version}.${ext}"
+      "artifactName": "HustLauncher-Portable.${ext}"
     },
     "publish": [
       {

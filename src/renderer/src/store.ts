@@ -25,6 +25,7 @@ export interface LaunchState {
   lanPort?: number
   active: boolean
   error?: string
+  logs: string[]
 }
 
 interface State {
@@ -94,7 +95,8 @@ export const useApp = create<State>((set, get) => ({
     }
     window.hust.on('game:event', (e: GameEvent) => {
       const prev = get().launches[e.instanceId]
-      const next: any = { ...(prev || { active: true }), stage: e.stage, done: e.done, total: e.total, message: e.message }
+       const next: any = { ...(prev || { active: true, logs: [] }), stage: e.stage, done: e.done, total: e.total, message: e.message, logs: prev?.logs ? [...prev.logs] : [] }
+       if (e.log) next.logs = [...next.logs, e.log].slice(-300)
       if (e.stage === 'lan' && e.port) next.lanPort = e.port
       if (e.stage === 'lan') next.stage = prev?.stage || 'running'
       if (e.stage === 'running') next.active = true
@@ -116,7 +118,6 @@ export const useApp = create<State>((set, get) => ({
       // The launch dialog is only for preparation. Once the main process has
       // confirmed a live Minecraft client, close it explicitly instead of
       // relying on a later instance-list refresh.
-      if (e.stage === 'running') set({ launchView: null })
       if (e.stage === 'exited' || e.stage === 'error' || e.stage === 'running') void get().refresh()
     })
     window.hust.on('game:log', (line: { instanceId: string; line: string }) => {
@@ -158,12 +159,12 @@ export const useApp = create<State>((set, get) => ({
       set({ page: 'accounts' })
       return
     }
-    set({ launches: { ...get().launches, [instanceId]: { stage: 'prepare', active: true } }, launchView: instanceId })
+     set({ launches: { ...get().launches, [instanceId]: { stage: 'prepare', active: true, logs: [] } }, launchView: instanceId })
     await get().saveSettings({ selectedInstance: instanceId })
     try {
       await api.game.start(instanceId, acc.id, server)
     } catch (e: any) {
-      set({ launches: { ...get().launches, [instanceId]: { stage: 'error', active: false, error: e.message } } })
+      set({ launches: { ...get().launches, [instanceId]: { stage: 'error', active: false, error: e.message, logs: [] } } })
     }
   },
 

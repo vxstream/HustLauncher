@@ -197,7 +197,15 @@ export function launchGame(o: LaunchOptions): { child: ChildProcess; logFile: st
   const logFile = join(logDir, 'launcher-last.log')
   const log = createWriteStream(logFile)
   const javaCmd = process.platform === 'win32' ? cmd.replace(/javaw\.exe$/i, 'java.exe') : cmd
-  const child = spawn(javaCmd, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true })
+  const child = spawn(javaCmd, args, {
+    cwd,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    windowsHide: true,
+    // The game must survive launcher exit. On Unix this also gives us a
+    // separate process group so Stop can terminate Minecraft without killing
+    // Electron or unrelated processes.
+    detached: true
+  })
   const onData = (b: Buffer): void => {
     log.write(b)
     if (o.onLog) for (const l of b.toString('utf8').split(/\r?\n/)) if (l) o.onLog(l)
@@ -205,6 +213,7 @@ export function launchGame(o: LaunchOptions): { child: ChildProcess; logFile: st
   child.stdout?.on('data', onData)
   child.stderr?.on('data', onData)
   child.on('close', () => log.end())
+  child.unref()
   return { child, logFile }
 }
 

@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell, Tray, Menu, nativeImage } from 'electron'
 import { join } from 'path'
 import { existsSync } from 'fs'
 import { readFileSync } from 'fs'
@@ -16,10 +16,20 @@ import { hostRoom, joinRoom, leaveRoom, roomState, RoomState } from './p2p'
 import { setUpdaterWindow } from './updater'
 
 let win: BrowserWindow | null = null
+let tray: Tray | null = null
+let quitting = false
+
+const launcherIcon = (): string => join(__dirname, '../../build/icon.png')
 
 const settings = (): Settings => ({ ...defaultSettings, ...readJson<Partial<Settings>>(P.settings(), {}) })
 
 function createWindow(): void {
+  // Set the application identity before BrowserWindow is created. This is
+  // used by both X11 and Wayland for taskbar grouping and icon lookup.
+  if (process.platform === 'linux') {
+    app.setName('Hust Launcher')
+    app.setAppUserModelId('app.hust.launcher')
+  }
   win = new BrowserWindow({
     width: 1100,
     height: 700,
@@ -29,7 +39,7 @@ function createWindow(): void {
     backgroundColor: '#1A1A1A',
     show: false,
     title: 'Hust:Launcher',
-    icon: existsSync(join(__dirname, '../../build/icon.png')) ? join(__dirname, '../../build/icon.png') : undefined,
+    icon: existsSync(launcherIcon()) ? launcherIcon() : undefined,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
       contextIsolation: true,
@@ -37,7 +47,22 @@ function createWindow(): void {
       sandbox: false
     }
   })
+  if (process.platform === 'linux') {
+    // Must match desktop StartupWMClass (Xorg) and provides the app identity
+    // used by Wayland compositors for icon/taskbar grouping.
+    win.setTitle('Hust Launcher')
+    win.setIcon(launcherIcon())
+  }
+  // Electron's Linux desktop identity must be set before the first window is
+  // shown; otherwise Wayland/Xorg may display the compositor's default icon.
+  win.setMenuBarVisibility(false)
   win.once('ready-to-show', () => win?.show())
+  win.on('close', (e) => {
+    if (!quitting) {
+      e.preventDefault()
+      win?.hide()
+    }
+  })
   win.on('maximize', () => win?.webContents.send('win:maximized', true))
   win.on('unmaximize', () => win?.webContents.send('win:maximized', false))
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -47,6 +72,19 @@ function createWindow(): void {
   setUpdaterWindow(win)
   if (process.env['ELECTRON_RENDERER_URL']) win.loadURL(process.env['ELECTRON_RENDERER_URL'])
   else win.loadFile(join(__dirname, '../renderer/index.html'))
+}
+
+function createTray(): void {
+  if (tray) return
+  const image = existsSync(launcherIcon()) ? nativeImage.createFromPath(launcherIcon()) : nativeImage.createEmpty()
+  tray = new Tray(image)
+  tray.setToolTip('Hust:Launcher')
+  tray.setContextMenu(Menu.buildFromTemplate([
+    { label: 'Показать Hust:Launcher', click: () => { win?.show(); win?.focus() } },
+    { type: 'separator' },
+    { label: 'Выйти', click: () => { quitting = true; app.quit() } }
+  ]))
+  tray.on('click', () => { if (win?.isVisible()) win.hide(); else { win?.show(); win?.focus() } })
 }
 
 const handle = (ch: string, fn: (...a: any[]) => any): void => {
@@ -147,6 +185,8 @@ function registerIpc(): void {
         win?.webContents.send('game:event', e)
         if (e.message) win?.webContents.send('game:log', { instanceId, line: e.message })
         if (!settings().closeOnLaunch || !win) return
+        // The launch dialog is for preparation. Once the Minecraft window is
+        // confirmed, the instance card exposes Stop while the game runs.
         if (e.stage === 'running') win.hide()
         if (e.stage === 'exited' || e.stage === 'error') win.show()
       }, { quickPlayServer: server })
@@ -210,6 +250,9 @@ else {
     await startSkinServer(acc.skinProfiles)
     registerIpc()
     createWindow()
+    createTray()
   })
-  app.on('window-all-closed', () => app.quit())
+  // Closing the window means hide-to-tray. The game process is detached and
+  // intentionally remains alive until the user presses Stop in the launcher.
+  app.on('window-all-closed', () => { /* close is handled by BrowserWindow's tray handler */ })
 }

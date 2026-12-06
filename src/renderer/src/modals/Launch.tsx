@@ -18,35 +18,27 @@ export default function LaunchOverlay(): React.JSX.Element | null {
   // can never leave the launch dialog stuck on screen.
   useEffect(() => {
     if (!launchView || !l || l.error || l.stage === 'exited') return
-    let dead = false
     const check = async (): Promise<void> => {
       try {
-        if (await api.game.isRunning(launchView)) {
-          if (!dead) setLaunchView(null)
-          return
-        }
-        const fresh = await api.inst.list()
-        if (!dead && fresh.find((i) => i.id === launchView)?.running) setLaunchView(null)
+        // A plain Java process is not enough to close this dialog. The main
+        // process closes it only after Minecraft reports window/backend
+        // initialization.
+        if (await api.game.isRunning(launchView)) return
       } catch { /* the normal game:event path will report an error */ }
     }
     void check()
     const timer = window.setInterval(() => void check(), 1000)
-    return () => { dead = true; window.clearInterval(timer) }
+    return () => window.clearInterval(timer)
   }, [launchView, l, setLaunchView])
 
   if (!launchView || !l) return null
   const key = `stage_${l.stage}` as Key
   const label = l.stage === 'exited' ? t('close') : t(key)
 
-  // Once Minecraft has confirmed that its client backend is alive, the
-  // launch overlay must disappear. The instance card remains available and
-  // changes to the Stop action; keeping this modal open made healthy launches
-  // look like an endless "Launching" operation.
-  if (!l.error && (l.stage === 'running' || inst?.running)) {
+  if (!l.error && l.stage === 'running') {
     queueMicrotask(close)
     return null
   }
-
 
   return (
     <div className="overlay">
@@ -56,26 +48,31 @@ export default function LaunchOverlay(): React.JSX.Element | null {
             <IWarn size={52} style={{ color: 'var(--danger)' }} />
             <h3 style={{ margin: '14px 0 8px' }}>{t('launchError')}</h3>
             <div className="err" style={{ maxHeight: 160, overflow: 'auto', textAlign: 'left', width: '100%' }}>{l.error}</div>
+            <div className="launch-log-console">
+              {(l.logs || []).map((line, i) => <div key={`${i}-${line.slice(0, 12)}`}>{line}</div>)}
+            </div>
             <button className="btn" style={{ marginTop: 14 }} onClick={close}>{t('close')}</button>
           </>
         ) : (
           <>
             <BlockIcon type={inst?.icon} size={64} />
-            <h3 style={{ margin: '14px 0 6px' }}>{l.stage === 'running' ? t('gameRunning') : l.stage === 'exited' ? t('gameExited') : t('launching')}</h3>
-            <div className="muted" style={{ marginBottom: 16 }}>{t('launchWait')}</div>
+            <h3 style={{ margin: '14px 0 6px' }}>{l.stage === 'running' || inst?.running ? t('gameRunning') : l.stage === 'exited' ? t('gameExited') : t('launching')}</h3>
+            <div className="muted" style={{ marginBottom: 16 }}>{l.stage === 'running' ? 'Minecraft запущен. Логи продолжают поступать ниже.' : t('launchWait')}</div>
             <div className="launch-status">
               <Progress done={l.done} total={l.total} />
               <div className="muted launch-message" style={{ marginTop: 8, fontSize: 12 }}>
                 {label}
                 {l.total ? ` · ${l.done ?? 0}/${l.total}` : ''}
               </div>
-              {l.message && <div className="launch-log-line">{l.message}</div>}
+              <div className="launch-log-console">
+                {(l.logs || []).map((line, i) => <div key={`${i}-${line.slice(0, 12)}`}>{line}</div>)}
+              </div>
             </div>
               <button
               className="btn"
               style={{ marginTop: 18 }}
               onClick={() => {
-                if (l.stage === 'running') {
+                if (l.stage === 'running' || inst?.running) {
                   void api.game.stop(launchView)
                 } else if (l.stage !== 'exited') {
                   void api.game.cancel(launchView)
@@ -83,7 +80,7 @@ export default function LaunchOverlay(): React.JSX.Element | null {
                 } else close()
               }}
             >
-              {l.stage === 'running' ? t('stop') : l.stage === 'exited' ? t('close') : t('cancel')}
+              {l.stage === 'running' || inst?.running ? t('stop') : l.stage === 'exited' ? t('close') : t('cancel')}
             </button>
           </>
         )}

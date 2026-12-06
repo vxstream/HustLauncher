@@ -9,6 +9,8 @@ import { ensureAuthlib } from './skins/authlib'
 import { startSkinServer } from './skins/server'
 import { skinProfiles } from './accounts'
 import { Settings } from './store'
+import { join } from 'path'
+import { existsSync, copyFileSync } from 'fs'
 
 export interface GameEvent {
   instanceId: string
@@ -18,6 +20,7 @@ export interface GameEvent {
   message?: string
   code?: number | null
   port?: number
+  log?: string
 }
 
 const running = new Map<string, ChildProcess>()
@@ -45,7 +48,11 @@ export function stopGame(id: string): void {
   if (!child) return
   stopping.add(id)
   if (process.platform === 'win32') child.kill()
-  else child.kill('SIGTERM')
+  else {
+    // Minecraft is launched as a detached process group. Stop the game and
+    // its JVM children, but never the launcher itself.
+    try { process.kill(-child.pid!, 'SIGTERM') } catch { child.kill('SIGTERM') }
+  }
 }
 
 export function cancelLaunch(id: string): void {
@@ -53,7 +60,10 @@ export function cancelLaunch(id: string): void {
   launchTimers.delete(id)
   controllers.get(id)?.abort()
   stopping.add(id)
-  running.get(id)?.kill()
+  const child = running.get(id)
+  if (child) {
+    try { process.platform === 'win32' ? child.kill() : process.kill(-child.pid!, 'SIGTERM') } catch { child.kill() }
+  }
 }
 
 export async function startGame(
@@ -98,6 +108,15 @@ export async function startGame(
     if (ac.signal.aborted) throw new Error('aborted')
     ev({ stage: 'starting' })
 
+    // Keep a per-instance icon next to the game directory. This is useful to
+    // desktop integrations and gives Minecraft-side launch wrappers a stable
+    // icon matching the selected build.
+    const launcherIcon = join(__dirname, '../../build/icon.png')
+    const instanceIcon = join(inst.dir, 'icon.png')
+    if (!existsSync(instanceIcon) && existsSync(launcherIcon)) {
+      try { copyFileSync(launcherIcon, instanceIcon) } catch { /* optional */ }
+    }
+
     let gameReady = false
     const { child } = launchGame({
       versionId,
@@ -105,14 +124,21 @@ export async function startGame(
       javaPath,
       account: creds,
       maxMemoryMb: inst.memoryMb || s.maxMemoryMb,
-      extraJvm: inst.jvmArgs.split(/\s+/).filter(Boolean),
       authlibJar,
       quickPlayServer: opts.quickPlayServer,
+      // Minecraft's GLFW title/icon support is loader/version dependent. The
+      // instance icon is still exposed as a stable file for launchers/mods
+      // and is passed through the standard JVM icon property when supported.
+      extraJvm: [
+        ...inst.jvmArgs.split(/\s+/).filter(Boolean),
+        ...(existsSync(join(inst.dir, 'icon.png')) ? [`-Dhust.instance.icon=${join(inst.dir, 'icon.png')}`] : [])
+      ],
       onLog: (line) => {
-        if (!gameReady) ev({ stage: 'starting', message: line })
+        // Forward every line to the launch dialog, not only the last status.
+        ev({ stage: gameReady ? 'running' : 'starting', message: line, log: line })
         const port = parseLanPort(line)
         if (port) ev({ stage: 'lan', port })
-        if (/Backend library|Sound engine started|OpenGL (?:Vendor|Renderer|Version)|Created window|Minecraft .* started|GLFW.*initialized|Setting user:/i.test(line)) {
+        if (/Backend library|Sound engine started|OpenGL (?:Vendor|Renderer|Version)|Created window|Minecraft .* started|GLFW.*(?:window|created)|LWJGL.*initialized|Setting user:/i.test(line)) {
           gameReady = true
           ev({ stage: 'running', message: line })
         }

@@ -60,6 +60,7 @@ export interface GameEvent {
   message?: string
   code?: number | null
   port?: number
+  log?: string
 }
 
 export interface InstalledEntry {

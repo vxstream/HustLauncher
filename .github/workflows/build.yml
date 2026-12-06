@@ -36,6 +36,24 @@ jobs:
       - name: Use standard Arch package extension
         if: matrix.name == 'linux'
         run: for f in release/*.pacman; do [ -e "$f" ] && mv "$f" "${f%.pacman}.pkg.tar.zst"; done
+      - name: Remove obsolete Arch dependency
+        if: matrix.name == 'linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for f in release/*.pkg.tar.zst; do
+            [ -e "$f" ] || continue
+            work="$(mktemp -d)"
+            bsdtar --zstd -xf "$f" -C "$work"
+            # electron-builder derives this Debian-era dependency from the
+            # Electron runtime. It is not a package in current Arch repos and
+            # the launcher does not link against it.
+            sed -i '/^depend = http-parser$/d' "$work/.PKGINFO"
+            tmp="${f}.fixed"
+            (cd "$work" && bsdtar --zstd -cf "$GITHUB_WORKSPACE/$tmp" .)
+            mv "$tmp" "$f"
+            rm -rf "$work"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: hust-${{ matrix.name }}

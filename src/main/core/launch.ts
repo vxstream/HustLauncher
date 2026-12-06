@@ -90,8 +90,14 @@ export function buildCommand(o: LaunchOptions): { cmd: string; args: string[]; c
   // abort with "duplicate ASM classes found on classpath". Keep the first
   // artifact for each Maven module; it is the loader/profile version.
   const seenModules = new Set<string>()
+  // ASM is a family of five artifacts. Fabric's profile can override the
+  // vanilla ASM version, but the inherited JSON still contains the old
+  // `asm:9.6`. Keeping only `asm:9.10.1` is required because Fabric checks
+  // duplicate classes across the whole family, not only the `asm` artifact.
+  const asmVersion = libs.find((l) => /^org\.ow2\.asm:asm:\d/.test(l.name))?.name.split(':')[2]
   const cp: string[] = []
   for (const l of libs) {
+    if (asmVersion && /^org\.ow2\.asm:asm(?:-[^:]+)?:\d/.test(l.name) && l.name.split(':')[2] !== asmVersion) continue
     // Native classifiers are deliberately separate from their regular jar.
     // Treating both as the same module would drop lwjgl.jar when the native
     // entry happens to appear first in the profile.
